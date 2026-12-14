@@ -8,6 +8,11 @@ on:
       - "arena/**"
   workflow_dispatch:
 
+# A newer push must not let an older build overwrite the release assets.
+concurrency:
+  group: macos-release-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -99,6 +104,16 @@ jobs:
             releases/SmartTube-macOS.dmg
             releases/SHA256SUMS.txt
           if-no-files-found: error
+
+      - name: Verify credential safety before publication
+        run: |
+          # Checkout is shallow for build speed. Publication requires the full
+          # reachable history so deleted credential files are not overlooked.
+          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+            git fetch --unshallow origin
+          fi
+          git fetch origin --tags
+          bash scripts/check-no-secrets.sh --history
 
       - name: Publish / Update GitHub Release
         env:

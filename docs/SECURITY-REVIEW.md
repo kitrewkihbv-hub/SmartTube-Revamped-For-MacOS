@@ -38,7 +38,7 @@ The earlier local history check used a shallow checkout and missed this finding.
 - The cookie hardening needs playback regression tests and further redirect-chain review. It is not a comprehensive audit of every network request.
 - Authentication logging is suppressed, but other diagnostics, third-party SDK behavior, and historical logs/releases still require review. Previously uploaded telemetry cannot be recalled by changing source code.
 - Direct-download builds are ad-hoc signed, not Developer ID notarized. Public source does not independently prove that a downloaded binary matches it.
-- The macOS release workflow currently publishes after its own build/startup checks; it does **not** wait for the separate credential-safety workflow. A published asset is not evidence that the security gate passed.
+- The macOS release workflow now runs a full-history credential check directly before publication. Build artifacts can still be uploaded for testing, but release updates are blocked when that check fails. Older published assets were not protected by this gate, and a passing pattern scan is not a security certification.
 - A credential-pattern scan cannot find every secret, prove absence of malicious behavior, or assess Firebase server-side permissions.
 
 ## Safer testing and reporting
