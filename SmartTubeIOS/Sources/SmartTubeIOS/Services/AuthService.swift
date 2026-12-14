@@ -142,6 +142,8 @@ public final class AuthService {
 
     // MARK: - Public API
 
+    private var cookieCleanupTask: Task<Void, Never>?
+
     /// Step 1 – request a device code and expose the user_code for display.
     /// Call this when the user taps "Sign in".
     public func beginSignIn() async {
@@ -151,6 +153,8 @@ public final class AuthService {
         }
         isSigningIn = true
         defer { isSigningIn = false }
+        await cookieCleanupTask?.value
+        guard !Task.isCancelled else { return }
         pollTask?.cancel()
         error = nil
         pendingActivation = nil
@@ -236,6 +240,13 @@ public final class AuthService {
     }
 
     public func signOut() {
+        // Sign out removes this account from the saved-account picker too.
+        if let id = activeAccountId {
+            savedAccounts.removeAll { $0.id == id }
+            SavedAccountStore.saveAccounts(savedAccounts)
+        }
+        clearAuthenticationCookies()
+
         pollTask?.cancel()
         pollTask = nil
         tokenRefreshTask?.cancel()
@@ -255,6 +266,27 @@ public final class AuthService {
         isSignedIn = false
         pendingActivation = nil
         clearKeychain()
+    }
+
+    private func clearAuthenticationCookies() {
+        func isAuthenticationDomain(_ raw: String) -> Bool {
+            let host = raw.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+            return ["google.com", "youtube.com"].contains { host == $0 || host.hasSuffix("." + $0) }
+        }
+        for cookie in HTTPCookieStorage.shared.cookies ?? [] where isAuthenticationDomain(cookie.domain) {
+            HTTPCookieStorage.shared.deleteCookie(cookie)
+        }
+        let previousCleanup = cookieCleanupTask
+        cookieCleanupTask = Task { @MainActor in
+            await previousCleanup?.value
+            #if canImport(WebKit)
+            let store = WKWebsiteDataStore.default().httpCookieStore
+            let cookies = await store.allCookies()
+            for cookie in cookies where isAuthenticationDomain(cookie.domain) {
+                await store.deleteCookie(cookie)
+            }
+            #endif
+        }
     }
 
     /// Clears the in-memory auth session without touching the keychain.

@@ -33,6 +33,9 @@ public struct CrashlyticsLogger: Sendable {
     }
 
     func notice(_ message: @autoclosure () -> String) {
+        // Auth errors may embed request URLs or server response details.
+        // Do not evaluate or forward authentication messages to logs/telemetry.
+        guard category != "Auth" else { return }
         let msg = message()
         logger.notice("\(msg, privacy: .public)")
         guard Self.isEnabled else { return }
@@ -40,6 +43,9 @@ public struct CrashlyticsLogger: Sendable {
     }
 
     func error(_ message: @autoclosure () -> String) {
+        // Auth errors may embed request URLs or server response details.
+        // Do not evaluate or forward authentication messages to logs/telemetry.
+        guard category != "Auth" else { return }
         let msg = message()
         logger.error("\(msg, privacy: .public)")
         guard Self.isEnabled else { return }
@@ -47,6 +53,9 @@ public struct CrashlyticsLogger: Sendable {
     }
 
     func debug(_ message: @autoclosure () -> String) {
+        // Auth errors may embed request URLs or server response details.
+        // Do not evaluate or forward authentication messages to logs/telemetry.
+        guard category != "Auth" else { return }
         let msg = message()
         logger.debug("\(msg, privacy: .public)")
         // Not forwarded — too verbose for crash reports
@@ -56,6 +65,7 @@ public struct CrashlyticsLogger: Sendable {
     /// Use this for surfaced errors the user sees (e.g. player errors) so they
     /// appear as non-fatal issues in the Firebase console.
     func recordNonFatal(_ error: Error, userInfo: [String: String] = [:]) {
+        guard category != "Auth" else { return }
         let nsError = error as NSError
         let msg = "[\(category)] \(nsError.domain)(\(nsError.code)): \(nsError.localizedDescription)"
         logger.error("\(msg, privacy: .public)")
