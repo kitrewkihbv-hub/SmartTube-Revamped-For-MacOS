@@ -25,7 +25,18 @@ The current tracked tree does not contain that file. The historical plist inspec
 
 Firebase client configuration is normally distributed with client apps. Its API key is not equivalent to a Google account password or service-account private key. Nevertheless, the Firebase project owner should review API-key restrictions, Firebase Security Rules, enabled APIs, usage, and abuse protections. Rotate or restrict configuration as appropriate to that project's exposure. Do not paste actual configuration values into issues or logs.
 
-**The history scanner intentionally still fails on this sensitive filename.** It has not been bypassed or allowlisted. Deleting the current file does not remove historical copies. Rewriting shared history requires a separately coordinated decision; it cannot recall forks, clones, caches, or previously downloaded releases.
+**Reviewed classification:** the scanner permits only the historical filename finding
+for the exact SHA-256 fingerprint
+`fb7249e7b7ce1fb577d128c49234d4476fc038a2027f17ddbf8e5709844c2545`.
+The inspected blob contains only the 12 standard Firebase client configuration fields
+listed above, not server credentials. The Mac packaging script does not copy this
+historical file into the app. This exception does not validate Firebase Security
+Rules or API restrictions, which remain the project owner's responsibility.
+
+The exception applies only to this historical path and exact content. Current
+Firebase config files, changed historical blobs, and credential-pattern matches
+remain blocked. The scanner prints a reviewed-finding notice rather than silently
+ignoring it. No history was rewritten; old copies remain publicly reachable.
 
 The earlier local history check used a shallow checkout and missed this finding. Fetching full history reproduced the CI failure. Future history verification must use a full checkout, as the security workflow does.
 

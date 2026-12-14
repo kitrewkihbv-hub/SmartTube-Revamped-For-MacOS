@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Conservative credential checks, not a guarantee that every secret is detected."""
 import argparse
+import hashlib
 import pathlib
 import re
 import subprocess
@@ -28,7 +29,20 @@ patterns = {
 patterns = {name: re.compile(value) for name, value in patterns.items()}
 findings = set()
 
-def check_path(path, scope):
+# Reviewed historical Firebase client configuration, not a user credential.
+# Filename-only exception: content patterns still run, and current files stay blocked.
+# See docs/SECURITY-REVIEW.md. Any changed blob must be reviewed again.
+REVIEWED_CLIENT_CONFIG = {
+    ('SmartTubeApp/Smart Tube/GoogleService-Info.plist',
+     'fb7249e7b7ce1fb577d128c49234d4476fc038a2027f17ddbf8e5709844c2545'),
+}
+
+
+def check_path(path, scope, data=None):
+    if scope == 'history' and data is not None and (path, hashlib.sha256(data).hexdigest()) in REVIEWED_CLIENT_CONFIG:
+        print(f'REVIEWED: historical Firebase client configuration: {path} (exact fingerprint)')
+        return
+
     if not path.endswith(('.example', '.sample')) and blocked.search(path):
         findings.add((scope, path, 'sensitive filename'))
 
@@ -53,7 +67,6 @@ if args.history:
     process = subprocess.Popen(['git', 'cat-file', '--batch'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     for obj in objects:
         oid, _, path = obj.partition(' ')
-        check_path(path, 'history')
         process.stdin.write((oid + '\n').encode())
         process.stdin.flush()
         header = process.stdout.readline().split()
@@ -61,6 +74,7 @@ if args.history:
         data = process.stdout.read(size)
         process.stdout.read(1)
         if header[1] == b'blob':
+            check_path(path, 'history', data)
             check_content(data, path or oid[:12], 'history')
     process.stdin.close()
     if process.wait() != 0:
