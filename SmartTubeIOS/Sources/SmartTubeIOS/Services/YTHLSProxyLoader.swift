@@ -97,28 +97,34 @@ final class YTHLSProxyLoader: NSObject, AVAssetResourceLoaderDelegate, @unchecke
         request.setValue(ua, forHTTPHeaderField: "User-Agent")
         // All googlevideo.com requests (both manifest and segment CDN) need Origin/Referer
         // matching youtube.com so the CDN accepts the cross-origin request.
-        if let host = realURL.host, host.contains("googlevideo.com") {
+        if let host = realURL.host, (host.lowercased() == "googlevideo.com" || host.lowercased().hasSuffix(".googlevideo.com")) {
             request.setValue("https://www.youtube.com", forHTTPHeaderField: "Origin")
             request.setValue("https://www.youtube.com/", forHTTPHeaderField: "Referer")
         }
-        // For googlevideo.com segment CDN requests, attach all cookies extracted from the
-        // WKWebView at proxy creation time (webViewCookies). This includes both youtube.com
-        // and googlevideo.com cookies needed for rqh=1-enforced content.
-        // Falls back to HTTPCookieStorage.shared when webViewCookies was not provided.
-        if let host = realURL.host, host.contains("googlevideo.com") {
-            let cookies: [HTTPCookie] =
-                webViewCookies.isEmpty
-                ? (HTTPCookieStorage.shared.cookies(for: URL(string: "https://www.youtube.com")!) ?? [])
-                : webViewCookies
-            if !cookies.isEmpty {
-                let cookieHeader = cookies.map { "\($0.name)=\($0.value)" }.joined(separator: "; ")
-                request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
-                let gvCount = cookies.filter { $0.domain.contains("googlevideo") }.count
-                proxyLog.notice(
-                    "[HLSProxy] attaching \(cookies.count) cookies (\(gvCount) googlevideo) to segment request")
+        // Browser cookies must obey their own domain/path/secure restrictions.
+        // Never forward youtube.com or google.com session cookies to a CDN.
+        let candidates = webViewCookies.isEmpty
+            ? (HTTPCookieStorage.shared.cookies(for: realURL) ?? []) : webViewCookies
+        let cookies = candidates.filter { cookie in
+            guard let host = realURL.host?.lowercased() else { return false }
+            let domain = cookie.domain.lowercased()
+            let base = domain.hasPrefix(".") ? String(domain.dropFirst()) : domain
+            let matchesHost = host == base || (domain.hasPrefix(".") && host.hasSuffix("." + base))
+            let path = realURL.path.isEmpty ? "/" : realURL.path
+            let cookiePath = cookie.path.isEmpty ? "/" : cookie.path
+            let matchesPath = path == cookiePath || (path.hasPrefix(cookiePath)
+                && (cookiePath.hasSuffix("/") || path.dropFirst(cookiePath.count).hasPrefix("/")))
+            return matchesHost && matchesPath
+                && (!cookie.isSecure || realURL.scheme == "https")
+                && (cookie.expiresDate.map { $0 > Date() } ?? true)
+        }
+        if !cookies.isEmpty {
+            for (name, value) in HTTPCookie.requestHeaderFields(with: cookies) {
+                request.setValue(value, forHTTPHeaderField: name)
             }
         }
-        proxyLog.notice("[HLSProxy] GET \(realURL.absoluteString.prefix(200))")
+        // Signed media URLs can contain session identifiers and proof tokens.
+        proxyLog.notice("[HLSProxy] media request (URL redacted)")
 
         let key = ObjectIdentifier(loadingRequest)
         let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, error in

@@ -164,7 +164,7 @@ public final class AuthService {
                 try await requestDeviceCode(creds: creds)
             }
             authLog.notice(
-                "✅ Got device code. userCode=\(deviceResponse.userCode) expiresIn=\(deviceResponse.expiresIn)s interval=\(deviceResponse.interval)s"
+                "✅ Got device code. expiresIn=\(deviceResponse.expiresIn)s interval=\(deviceResponse.interval)s"
             )
             let expiresAt = Date().addingTimeInterval(TimeInterval(deviceResponse.expiresIn))
             let fallbackURL = URL(string: "https://yt.be/activate") ?? URL(string: "https://youtube.com/activate")!

@@ -118,7 +118,7 @@ extension AuthService {
         }
 
         NotificationCenter.default.post(name: .activeChannelDidChange, object: nil)
-        authLog.notice("switchToAccount() — switched to \(self.accountName ?? "account")")
+        authLog.notice("switchToAccount() — account switched")
     }
 
     /// Prepares `AuthService` to add an additional Google/YouTube account via `SignInView`
