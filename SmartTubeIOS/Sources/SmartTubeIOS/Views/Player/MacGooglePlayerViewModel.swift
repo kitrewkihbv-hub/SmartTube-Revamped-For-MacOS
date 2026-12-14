@@ -109,6 +109,10 @@ public final class MacGooglePlayerViewModel {
             player.isMuted = isMuted
         }
     }
+    func reportNativePiPUnavailable() {
+        errorMessage = "macOS Native PiP is not available for this video right now. Choose SmartTube App PiP instead."
+    }
+
     public private(set) var errorMessage: String?
 
     /// Terminal fallback failure, surfaced instead of cycling back to a blocked embed.

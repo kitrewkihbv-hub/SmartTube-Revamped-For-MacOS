@@ -797,7 +797,7 @@ struct MainSidebarView: View {
         MacWatchView(
             coordinator: playerCoordinator,
             onOpenChannel: { channelId in
-                playerCoordinator.minimizeOrNavigateAway(settings: store.settings)
+                playerCoordinator.minimizeForChannelBrowsing()
                 selectedDestination = .home
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(80))

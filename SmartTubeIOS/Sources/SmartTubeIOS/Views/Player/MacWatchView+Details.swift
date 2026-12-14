@@ -75,6 +75,21 @@ extension MacWatchView {
 
     var playerChangerPill: some View {
         Menu {
+            Menu("Picture-in-Picture") {
+                ForEach(AppSettings.MacPiPMode.allCases, id: \.self) { mode in
+                    Button {
+                        store.settings.macPiPMode = mode
+                        coordinator.selectPiPMode(mode)
+                    } label: {
+                        if store.settings.macPiPMode == mode {
+                            Label(mode.rawValue, systemImage: "checkmark")
+                        } else {
+                            Text(mode.rawValue)
+                        }
+                    }
+                }
+            }
+            .disabled(!store.settings.pipEnabled)
             Section("Built-In Player Engine") {
                 Button {
                     if store.settings.saveSelectedPlayerEngine {

@@ -653,7 +653,13 @@ struct MacSettingsPaneContent: View {
             }
 
             settingsCard("Picture-in-Picture (PiP) & Movable Mini-Player") {
-                Toggle("Enable Floating Picture-in-Picture (PiP) Window", isOn: $store.settings.pipEnabled)
+                Toggle("Enable Picture-in-Picture (PiP)", isOn: $store.settings.pipEnabled)
+                Picker("Picture-in-Picture Mode", selection: $store.settings.macPiPMode) {
+                    ForEach(AppSettings.MacPiPMode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
+                .disabled(!store.settings.pipEnabled)
 
                 Text(
                     "Opens SmartTube's floating Always-on-Top PiP window: grab the top bar to move it anywhere across displays, drag any edge or the bottom-right corner to resize freely, or click S / M / L for quick sizes."

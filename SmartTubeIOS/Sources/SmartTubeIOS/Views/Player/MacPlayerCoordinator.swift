@@ -58,6 +58,7 @@ public final class MacPlayerCoordinator {
     // Per playback session: never automatically return to a failed embed.
     private var failedEmbed = false
 
+    private var pipTransitionTask: Task<Void, Never>?
     private var detailsTask: Task<Void, Never>?
     private var pipController: MacPiPWindowController?
     @ObservationIgnored private var avSystemPiPController: AVPictureInPictureController?
@@ -368,6 +369,7 @@ public final class MacPlayerCoordinator {
     public func syncSettings(_ settings: AppSettings) {
         let isLocalOffline = (currentVideo?.localFileURL != nil)
         let engineChanged = !isLocalOffline && (settings.useTOSPlayerOnMac != isUsingTOSPlayer)
+        let pipModeChanged = settings.macPiPMode != lastSettings.macPiPMode
         let sleepChanged = settings.preventDisplaySleepDuringPlayback != preventDisplaySleepDuringPlayback
         lastSettings = settings
         preventDisplaySleepDuringPlayback = settings.preventDisplaySleepDuringPlayback
@@ -376,6 +378,9 @@ public final class MacPlayerCoordinator {
         avVM?.updateSettings(settings)
         if engineChanged, currentVideo != nil {
             switchEngine(useTOS: settings.useTOSPlayerOnMac)
+        }
+        if pipModeChanged && isAnyPiPActive {
+            selectPiPMode(settings.macPiPMode)
         }
         if sleepChanged {
             MacNowPlayingManager.shared.refreshDisplaySleepActivity()
@@ -611,29 +616,81 @@ public final class MacPlayerCoordinator {
         avSystemPiPController = controller
     }
 
-    /// Toggles SmartTube's movable & resizable floating App Picture-in-Picture window.
+    /// Changes the active PiP implementation without restarting the video.
+    public func selectPiPMode(_ mode: AppSettings.MacPiPMode) {
+        lastSettings.macPiPMode = mode
+        transitionPiP(to: mode)
+    }
+
     public func togglePiP(preferredMode: AppSettings.MacPiPMode? = nil) {
         guard currentVideo != nil else { return }
-
-        if isPiPActive {
+        if let preferredMode {
+            selectPiPMode(preferredMode)
+        } else if isPiPActive {
+            pipTransitionTask?.cancel()
             closePiPWindowOnly()
-            DispatchQueue.main.async { [weak self] in
-                self?.webViewReattachToken &+= 1
-            }
-            return
+            webViewReattachToken &+= 1
+        } else if isSystemPiPActive {
+            pipTransitionTask?.cancel()
+            stopSystemPiP()
+        } else {
+            transitionPiP(to: lastSettings.macPiPMode)
         }
+    }
 
-        if isSystemPiPActive {
-            if isUsingTOSPlayer {
-                tosVM?.toggleMacNativePiP()
+    private func stopSystemPiP() {
+        if isUsingTOSPlayer { tosVM?.toggleMacNativePiP() }
+        else { avSystemPiPController?.stopPictureInPicture() }
+    }
+
+    private func transitionPiP(to mode: AppSettings.MacPiPMode) {
+        pipTransitionTask?.cancel()
+        guard let videoId = currentVideo?.id else { return }
+        if mode == .appFloatingWindow && isPiPActive { return }
+        if mode == .systemPiP && isSystemPiPActive { return }
+        pipTransitionTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            if self.isPiPActive {
+                self.closePiPWindowOnly()
+                self.webViewReattachToken &+= 1
+            }
+            if self.isSystemPiPActive {
+                self.stopSystemPiP()
+                // Native PiP stop is asynchronous. Never mount the second host
+                // while the system still owns the video surface.
+                for _ in 0..<40 {
+                    if !self.isSystemPiPActive { break }
+                    try? await Task.sleep(for: .milliseconds(100))
+                    guard !Task.isCancelled else { return }
+                }
+                guard !self.isSystemPiPActive else { return }
+            }
+            guard !Task.isCancelled, self.currentVideo?.id == videoId else { return }
+            if mode == .appFloatingWindow {
+                self.openAppFloatingPiPWindow()
+            } else if self.isUsingTOSPlayer {
+                self.tosVM?.toggleMacNativePiP()
             } else {
-                avSystemPiPController?.stopPictureInPicture()
+                // Allow the inline AVPlayerLayer to remount after App PiP closes.
+                for _ in 0..<30 {
+                    guard !Task.isCancelled, self.currentVideo?.id == videoId else { return }
+                    if let controller = self.avSystemPiPController, controller.isPictureInPicturePossible {
+                        controller.startPictureInPicture()
+                        return
+                    }
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                self.googleVM?.reportNativePiPUnavailable()
             }
-            isSystemPiPActive = false
-            return
         }
+    }
 
-        openAppFloatingPiPWindow()
+    /// Channel browsing keeps the current video visible regardless of auto-PiP settings.
+    public func minimizeForChannelBrowsing() {
+        guard currentVideo != nil else { return }
+        if isFullWindowCinema { exitTrueFullscreen() }
+        presentation = .miniPlayer
+        webViewReattachToken &+= 1
     }
 
     private func openAppFloatingPiPWindow() {
@@ -996,6 +1053,8 @@ public final class MacPlayerCoordinator {
     }
 
     private func tearDownEngines() {
+        pipTransitionTask?.cancel()
+        pipTransitionTask = nil
         avSystemPiPController?.stopPictureInPicture()
         avSystemPiPController = nil
         avSystemPiPDelegate = nil
