@@ -231,6 +231,6 @@ struct LockupViewModelPublishAgeTests {
         #expect(video.viewCount == 419_000)
         #expect(video.publishedAt != nil)
         #expect(video.publishedTimeText == "2 days ago")
-        #expect(video.duration == 18 * 60 + 42)
+        #expect(video.duration == TimeInterval(1122))
     }
 }
