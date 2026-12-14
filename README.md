@@ -93,6 +93,8 @@ Availability differs by platform, selected engine, account, and video:
 
 Direct playback avoids YouTube's embedded advertising UI; the IFrame engine uses YouTube's own player and may show ads. SponsorBlock depends on community submissions and does not remove every sponsored segment.
 
+> **Security review:** See [review notes and open findings](docs/SECURITY-REVIEW.md), including historical Firebase configuration and the limits of automated checks.
+
 ## Account-token storage on macOS
 
 The current source uses macOS Keychain for active-session tokens and saved accounts.
