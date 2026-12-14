@@ -29,7 +29,6 @@ final class MacPiPWindowController: NSObject, NSWindowDelegate {
     func show() {
         guard let coordinator else { return }
         if let existing = panel {
-            existing.makeKeyAndOrderFront(nil)
             existing.orderFrontRegardless()
             return
         }
@@ -47,12 +46,16 @@ final class MacPiPWindowController: NSObject, NSWindowDelegate {
 
         let newPanel = NSPanel(
             contentRect: initialRect,
-            styleMask: [.titled, .resizable, .fullSizeContentView],
+            styleMask: [.titled, .resizable, .fullSizeContentView, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
         newPanel.level = .floating
-        newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        // Non-activating auxiliary panels can join another application's
+        // fullscreen Space without activating SmartTube or switching desktops.
+        // Keep these flags at creation time; changing the style mask later
+        // does not reliably update WindowServer's activation behavior.
+        newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         newPanel.isFloatingPanel = true
         newPanel.becomesKeyOnlyIfNeeded = true
         newPanel.hidesOnDeactivate = false
