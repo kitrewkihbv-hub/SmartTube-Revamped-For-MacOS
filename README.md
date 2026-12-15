@@ -136,15 +136,15 @@ Current macOS interface with a custom title, purple accent, and Pure OLED Black 
 
 ### Home
 
-![SmartTube for Mac Home feed with video cards, Shorts, and the desktop sidebar](docs/screenshots/macos-home.png)
+![SmartTube for Mac Home feed with video cards, Shorts, and the desktop sidebar](https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/blob/2e2be99/docs/screenshots/macos-home.png?raw=true)
 
 ### Player
 
-![SmartTube for Mac watch page with the embedded YouTube player, playback controls, and Up Next sidebar](docs/screenshots/macos-player.png)
+![SmartTube for Mac watch page with the embedded YouTube player, playback controls, and Up Next sidebar](https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/blob/2e2be99/docs/screenshots/macos-player.png?raw=true)
 
 ### Appearance & Colors
 
-![SmartTube for Mac appearance settings with surface themes, a custom title, and app icon choices](docs/screenshots/macos-appearance.png)
+![SmartTube for Mac appearance settings with surface themes, a custom title, and app icon choices](https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/blob/2e2be99/docs/screenshots/macos-appearance.png?raw=true)
 
 ## Build from source
 
