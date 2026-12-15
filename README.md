@@ -1,4 +1,4 @@
-# SmartTube for Mac
+# SmartTube Revamp For MacOS
 
 A native **SwiftUI YouTube client for macOS**, with a desktop-friendly interface, two built-in playback engines, channel discovery, subtitles, and extensive customization.
 
@@ -74,7 +74,7 @@ Subscriber counts are abbreviated display values, so channel ordering is approxi
 ### Make it yours
 
 - Themes and accent colors
-- Morphe background presets and custom wallpaper images
+- background presets and custom wallpaper images (Inspired by Morphe)
 - Background dimming and blur
 - Feed layout and visibility options
 - Player preferences and subtitle styling
