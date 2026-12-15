@@ -66,6 +66,9 @@ struct MacWatchView: View {
             isDescriptionExpanded = store.settings.autoExpandDescription
             selectedRightTab = store.settings.defaultRightPanelTab
         }
+        .onChange(of: coordinator.tosVM?.nativePiPNotice) { _, notice in
+            if let notice { flashBanner(notice) }
+        }
         .onChange(of: coordinator.currentVideo?.id) { _, _ in
             isDescriptionExpanded = store.settings.autoExpandDescription
         }

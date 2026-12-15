@@ -275,6 +275,7 @@ final class TOSPlayerViewModel: NSObject {
     /// via the frame-aware `evaluateJavaScript(_:in:in:completionHandler:)` overload
     /// (macOS 11+ / iOS 14+) — the actual fix for the cross-origin-iframe defect.
     var embedFrameInfo: WKFrameInfo?
+    var nativePiPNotice: String?
 
     // MARK: - Init
 
@@ -623,10 +624,17 @@ final class TOSPlayerViewModel: NSObject {
     /// system PiP, mounts a sleek 1-click pill inside the iframe whose click handler
     /// executes `webkitSetPresentationMode('picture-in-picture')` with a genuine DOM gesture.
     func toggleMacNativePiP() {
+        guard embedFrameInfo != nil else {
+            nativePiPNotice = "Wait for the YouTube video to load before opening macOS PiP."
+            return
+        }
+        nativePiPNotice = nil
         let js = """
             (function() {
                 var v = document.querySelector('video');
                 if (!v) return 'no-video';
+                v.disablePictureInPicture = false;
+                v.removeAttribute('disablepictureinpicture');
                 var existing = document.getElementById('__st_mac_pip_pill');
                 if (existing) { existing.remove(); }
                 var inPiP = (v.webkitPresentationMode === 'picture-in-picture' || document.pictureInPictureElement === v);
@@ -640,12 +648,15 @@ final class TOSPlayerViewModel: NSObject {
                     } catch (e) {}
                     return 'exited';
                 }
+                // Do not gate the setter on webkitSupportsPresentationMode:
+                // embedded YouTube videos can report false before a DOM gesture.
                 try {
-                    if (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')) {
+                    if (typeof v.webkitSetPresentationMode === 'function') {
                         v.webkitSetPresentationMode('picture-in-picture');
-                        if (v.webkitPresentationMode === 'picture-in-picture') {
-                            return 'entered';
-                        }
+                        if (v.webkitPresentationMode === 'picture-in-picture') return 'entered';
+                    } else if (typeof v.requestPictureInPicture === 'function') {
+                        var pending = v.requestPictureInPicture();
+                        if (pending && pending.catch) pending.catch(function() {});
                     }
                 } catch (e) {}
                 var pill = document.createElement('div');
@@ -656,17 +667,26 @@ final class TOSPlayerViewModel: NSObject {
                     ev.preventDefault();
                     ev.stopPropagation();
                     var isClose = ev.target && ev.target.id === '__st_mac_pip_close';
-                    pill.remove();
-                    if (isClose) return;
+                    if (isClose) { pill.remove(); return; }
                     var vid = document.querySelector('video');
                     if (!vid) return;
+                    vid.disablePictureInPicture = false;
+                    vid.removeAttribute('disablepictureinpicture');
+                    function failed() {
+                        pill.textContent = 'macOS PiP unavailable here. Use SmartTube App PiP.';
+                    }
                     try {
                         if (vid.webkitSetPresentationMode) {
                             vid.webkitSetPresentationMode('picture-in-picture');
                         } else if (vid.requestPictureInPicture) {
-                            vid.requestPictureInPicture();
-                        }
-                    } catch (err) {}
+                            var result = vid.requestPictureInPicture();
+                            if (result && result.catch) result.catch(failed);
+                        } else { failed(); }
+                        setTimeout(function() {
+                            if (vid.webkitPresentationMode === 'picture-in-picture' || document.pictureInPictureElement === vid) pill.remove();
+                            else failed();
+                        }, 750);
+                    } catch (err) { failed(); }
                 }, true);
                 document.body.appendChild(pill);
                 setTimeout(function() { var p = document.getElementById('__st_mac_pip_pill'); if (p) p.remove(); }, 9000);
@@ -678,15 +698,24 @@ final class TOSPlayerViewModel: NSObject {
                 if case .success(let val) = result { return val as? String }
                 return nil
             }()
-            guard let status else { return }
+            guard let status else {
+                Task { @MainActor [weak self] in
+                    self?.nativePiPNotice = "Could not reach the YouTube video. Try again after it starts playing."
+                }
+                return
+            }
             tosLog.notice("[macPiP] toggleMacNativePiP -> \(status, privacy: .public)")
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 if status == "entered" {
                     self.setNativePiPActive(true)
-                } else if status == "exited" {
-                    self.setNativePiPActive(false)
+                } else if status == "needs-click" {
+                    self.nativePiPNotice = "Click the PiP prompt inside the video to allow macOS PiP."
+                } else if status == "no-video" {
+                    self.nativePiPNotice = "No video is ready for macOS PiP yet."
                 }
+                // Exit/start state is confirmed by the embedded video's state
+                // messages, not by assuming a presentation-mode call succeeded.
             }
         }
     }
