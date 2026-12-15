@@ -132,11 +132,15 @@ Available formats depend on YouTube, the video, authentication, and the active e
 
 ## Screenshots
 
-Current macOS interface with a custom title, purple accent, and Pure OLED Black theme. Account names and avatars are blurred for privacy.
+Current macOS interface with a custom title, purple accent, and Pure OLED Black theme. Account names are blurred for privacy (avatars are also blurred in the Home and settings screenshots).
 
 ### Home
 
 ![SmartTube for Mac Home feed with video cards, Shorts, and the desktop sidebar](docs/screenshots/macos-home.png)
+
+### Player
+
+![SmartTube for Mac watch page with the embedded YouTube player, playback controls, and Up Next sidebar](docs/screenshots/macos-player.png)
 
 ### Appearance & Colors
 
