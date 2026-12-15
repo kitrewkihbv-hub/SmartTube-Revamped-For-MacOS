@@ -817,14 +817,16 @@ struct MainSidebarView: View {
                 }
             },
             onMinimizeToBrowse: {
-                playerCoordinator.minimizeOrNavigateAway(settings: store.settings)
+                playerCoordinator.minimizeForChannelBrowsing()
             }
         )
     }
 
     private func selectSidebarDestination(_ destination: MacSidebarDestination) {
         if playerCoordinator.presentation == .watchPage {
-            playerCoordinator.minimizeOrNavigateAway(settings: store.settings)
+            // Browsing inside SmartTube uses its in-window mini-player.
+            // Floating PiP is a separate, explicit user action.
+            playerCoordinator.minimizeForChannelBrowsing()
         }
         selectedDestination = destination
     }

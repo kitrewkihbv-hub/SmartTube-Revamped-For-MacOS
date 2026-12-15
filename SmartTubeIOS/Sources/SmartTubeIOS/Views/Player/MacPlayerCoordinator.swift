@@ -73,6 +73,7 @@ public final class MacPlayerCoordinator {
     // Per playback session: never automatically return to a failed embed.
     private var failedEmbed = false
 
+    private var returningToWatchPage = false
     private var pipTransitionTask: Task<Void, Never>?
     private var detailsTask: Task<Void, Never>?
     private var pipController: MacPiPWindowController?
@@ -534,10 +535,7 @@ public final class MacPlayerCoordinator {
 
     public func enterTrueFullscreen() {
         guard currentVideo != nil else { return }
-        if isPiPActive {
-            closePiPWindowOnly()
-        }
-        presentation = .watchPage
+        expandToWatchPage()
         isFullWindowCinema = true
         applyCinemaWindowChrome(active: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) { [weak self] in
@@ -585,6 +583,11 @@ public final class MacPlayerCoordinator {
     /// Expands from Mini-Player back to the full Watch Page.
     public func expandToWatchPage() {
         guard currentVideo != nil else { return }
+        returningToWatchPage = true
+        DispatchQueue.main.async { [weak self] in self?.returningToWatchPage = false }
+        // Clear pushed channel pages before changing the detail's content.
+        // NavigationSplitView may otherwise keep the destination above it.
+        NotificationCenter.default.post(name: .macReturnToWatchPage, object: nil)
         if isPiPActive {
             closePiPWindowOnly()
         }
@@ -702,7 +705,7 @@ public final class MacPlayerCoordinator {
 
     /// Channel browsing keeps the current video visible regardless of auto-PiP settings.
     public func minimizeForChannelBrowsing() {
-        guard currentVideo != nil else { return }
+        guard currentVideo != nil, !returningToWatchPage else { return }
         if isFullWindowCinema { exitTrueFullscreen() }
         presentation = .miniPlayer
         webViewReattachToken &+= 1

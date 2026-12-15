@@ -72,6 +72,9 @@ public struct ChannelView: View {
             ChannelView(channelId: dest.channelId)
             #endif
         }
+        .onReceive(NotificationCenter.default.publisher(for: .macReturnToWatchPage)) { _ in
+            channelDestination = nil
+        }
         .onReceive(NotificationCenter.default.publisher(for: .openChannel)) { note in
             guard let nextChannelId = note.userInfo?["channelId"] as? String,
                 !nextChannelId.isEmpty,

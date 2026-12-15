@@ -149,6 +149,9 @@ public struct HomeView: View {
         }
         #endif
         .sheet(isPresented: $showSignIn) { SignInView() }
+        .onReceive(NotificationCenter.default.publisher(for: .macReturnToWatchPage)) { _ in
+            channelDestination = nil
+        }
         .onReceive(NotificationCenter.default.publisher(for: .openChannel)) { note in
             guard let channelId = note.userInfo?["channelId"] as? String, !channelId.isEmpty else { return }
             channelDestination = ChannelDestination(channelId: channelId)

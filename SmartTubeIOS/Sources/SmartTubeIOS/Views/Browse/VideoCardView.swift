@@ -8,6 +8,8 @@ private let feedLog = Logger(subsystem: "com.smarttube", category: "feed")
 // MARK: - Notification names
 
 extension Notification.Name {
+    /// Dismiss channel drill-down before restoring the desktop watch page.
+    static let macReturnToWatchPage = Notification.Name("com.smarttube.macReturnToWatchPage")
     /// Posted when the user selects "Open Channel" from a video's context menu.
     /// userInfo keys: "channelId", "channelTitle"
     static let openChannel = Notification.Name("com.smarttube.openChannel")
