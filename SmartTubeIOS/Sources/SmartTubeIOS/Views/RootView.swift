@@ -563,19 +563,19 @@ struct MainSidebarView: View {
             }
 
             GeometryReader { detailGeo in
-                ZStack(alignment: .bottomTrailing) {
-                    detailPage
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(pageBackground)
-
-                    if playerCoordinator.presentation == .miniPlayer {
-                        miniPlayer(in: detailGeo.size)
+                detailPage
+                    .frame(width: detailGeo.size.width, height: detailGeo.size.height)
+                    .background(pageBackground)
+                    // Attach to the outside of NavigationStack so pushed channel
+                    // destinations cannot become a sibling above the mini-player.
+                    .overlay(alignment: .bottomTrailing) {
+                        if playerCoordinator.presentation == .miniPlayer {
+                            miniPlayer(in: detailGeo.size)
+                                .zIndex(100)
+                                .accessibilityIdentifier("mac.miniPlayer.overlay")
+                        }
                     }
-                }
-                // NavigationStack/ScrollView and fill-mode wallpapers must stay
-                // inside the page, never paint over the persistent search bar.
-                .frame(width: detailGeo.size.width, height: detailGeo.size.height)
-                .clipped()
+                    .clipped()
             }
         }
         .ignoresSafeArea(playerCoordinator.isFullWindowCinema ? .all : [])

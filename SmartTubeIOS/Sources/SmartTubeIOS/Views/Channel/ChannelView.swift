@@ -47,7 +47,14 @@ public struct ChannelView: View {
             }
         }
         .navigationTitle(vm.channel?.title ?? "Channel")
-        .onAppear { vm.load(channelId: channelId) }
+        .onAppear {
+            #if os(macOS)
+            // Every channel entry path (Home, Search, nested channels, watch
+            // metadata) keeps existing playback visible inside the app.
+            (macPlayerCoordinator ?? MacPlayerCoordinator.shared).minimizeForChannelBrowsing()
+            #endif
+            vm.load(channelId: channelId)
+        }
         .task(id: vm.channel?.id) {
             guard let id = vm.channel?.id else { return }
             isFollowedLocally = await LocalSubscriptionStore.shared.isFollowing(id)
