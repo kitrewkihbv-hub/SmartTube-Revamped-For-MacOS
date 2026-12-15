@@ -1,170 +1,276 @@
-SmartTube Revamp For MacOS
+# SmartTube Revamp for MacOS
 
-A native SwiftUI YouTube client for macOS, with a desktop-friendly interface, two built-in playback engines, channel discovery, subtitles, and extensive customization.
+A native **SwiftUI YouTube client for macOS**, featuring two built-in playback engines, a desktop-friendly interface, channel discovery, and extensive customization.
 
-This repository is a Mac-focused fork of SmartTubeIOS, inspired by the original SmartTube for Android. The shared project also contains iPhone, iPad, and Apple TV targets.
+A Mac-focused fork of [SmartTubeIOS](https://github.com/milika/SmartTubeIOS), inspired by [SmartTube for Android](https://github.com/yuliskov/SmartTube).
 
-Download for Mac · Report a bug · Build workflow
+**[Download for Mac](https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/releases)** · **[Report a bug](https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/issues)** · **[Builds](https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/actions)**
 
-Requires macOS 14 (Sonoma) or later. The macOS release script builds a Universal app for Apple silicon and Intel by default. This is an independent project, not an official YouTube or Google app.
-Install on macOS
+> Requires **macOS 14 Sonoma or later**. Published macOS builds support Apple silicon and Intel. This is an independent project—not an official YouTube or Google app.
 
-Download SmartTube-macOS.dmg from the latest release.
-Open the disk image and drag SmartTube into Applications.
-To update, quit SmartTube first, then replace the existing app in Applications.
-Open SmartTube from Applications.
-Prefer a ZIP? Download SmartTube-macOS.app.zip, extract it, and move SmartTube.app into Applications.
+## Screenshots
 
-First launch and security
+A preview with a custom title, purple accent, and Pure OLED Black theme. Account names are hidden for privacy.
 
-Direct-download builds are ad-hoc signed, not Developer ID notarized. macOS may warn about the app. Only proceed if you trust the source; use System Settings → Privacy & Security → Open Anyway when available.
+### Home
 
-The release also includes SHA256SUMS.txt. To compare a downloaded file with its published checksum:
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/2e2be99546a10562e2061da5da998a20afccf94b/docs/screenshots/macos-home.png" width="1000" alt="SmartTube Home feed with videos, Shorts, and the desktop sidebar">
+</p>
 
+### Player
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/2e2be99546a10562e2061da5da998a20afccf94b/docs/screenshots/macos-player.png" width="1000" alt="SmartTube watch page with playback controls and Up Next">
+</p>
+
+### Appearance & Colors
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/2e2be99546a10562e2061da5da998a20afccf94b/docs/screenshots/macos-appearance.png" width="1000" alt="SmartTube appearance settings, themes, custom title, and app icons">
+</p>
+
+## Install on macOS
+
+1. Download **`SmartTube-macOS.dmg`** from [Releases](https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/releases).
+2. Open the disk image.
+3. Drag **SmartTube** into **Applications**.
+4. Launch SmartTube from Applications.
+
+**Updating?** Quit SmartTube completely before replacing the existing app.
+
+Prefer a ZIP? Download **`SmartTube-macOS.app.zip`**, extract it, and move `SmartTube.app` into Applications.
+
+### First launch
+
+Direct-download builds are **ad-hoc signed**, not Developer ID notarized. macOS may display a warning.
+
+Only proceed if you trust the source. Use **System Settings → Privacy & Security → Open Anyway** when available.
+
+### Verify a download
+
+Releases include `SHA256SUMS.txt`. Calculate your downloaded file’s checksum:
+
+```bash
 shasum -a 256 ~/Downloads/SmartTube-macOS.dmg
-A matching checksum checks file integrity; it does not replace publisher verification or notarization.
+```
 
-Mac features
+Compare it with the published checksum. A matching checksum checks file integrity; it does not replace publisher verification or notarization.
 
-Two built-in players
+## Features
 
-Engine	What it offers
-Google Player (Direct)	Native AVPlayer-based playback with custom controls, quality selection, subtitles, and transcript search. Despite the name, this is not a Chrome window.
-IFrame Player (YouTube Embed)	YouTube's embedded web player, hosted inside the app. Availability depends on YouTube's embedding and sign-in restrictions.
-Use the player-engine menu to switch engines. Save Selected remembers the selected engine, and Use Next One if Buffers enables automatic switching when supported by the failure/timeout path. Switching engines cannot guarantee playback of a video YouTube has blocked.
+Availability depends on the installed build, selected player, account, and video. Branch builds may include improvements not yet merged into the default source branch.
 
-In-window cinema/fullscreen layout for an expanded video view
-Previous and next video controls
-Mini-player and Picture-in-Picture options
-Playback speed and quality controls, depending on the video and engine
-macOS Now Playing integration and playback controls
-Optional prevention of display sleep during active playback
-Open videos or compatible direct streams in a browser or configured external player
-Local playback of downloaded videos
-Subtitles and transcripts
+### Two built-in players
 
-The direct player includes:
+| Player | Description |
+|---|---|
+| **Google Player — Direct** | Native AVPlayer-based playback with custom controls, quality selection, subtitles, and transcript search on supported videos. |
+| **IFrame Player — YouTube Embed** | YouTube’s embedded web player, hosted inside the app. Playback depends on YouTube’s embedding and sign-in restrictions. |
 
-YouTube caption-track selection when tracks are available
-Subtitle font-size, text-color, and background customization
-Two-line rolling subtitles with per-word timing where YouTube supplies it
-A searchable Transcript & Search panel
-Caption availability and timing vary by video. Automatically generated captions may not have accurate word-level timestamps.
+Switch players using the player-engine menu. Changing engines cannot guarantee playback of a video blocked by YouTube.
 
-Search and channel discovery
+### Playback
 
-Separate Videos and Channels search tabs; Videos is selected by default
-Matching channels ordered by approximate subscriber popularity from the returned results
-Channel avatars and names on feed cards provide channel navigation
-Owner-metadata lookup when a feed card omits its channel ID, with an error if it cannot be resolved
-Search filters, suggestions, and history
-Home, subscriptions, Shorts, playlists, history, and library views
-Subscriber counts are abbreviated display values, so channel ordering is approximate—not an exhaustive ranking of every YouTube channel.
+- Playback speed and quality controls, depending on the player and video
+- Previous and next video controls
+- Cinema and fullscreen options
+- macOS Now Playing integration
+- Optional prevention of display sleep during playback
+- External-player options
+- Local playback of downloaded videos
 
-Make it yours
+### Mini-player & Picture-in-Picture
 
-Themes and accent colors
-background presets and custom wallpaper images (Inspired by Morphe)
-Background dimming and blur
-Feed layout and visibility options
-Player preferences and subtitle styling
-More from the shared project
+- **In-app mini-player:** keep watching while browsing Home or channels.
+- **SmartTube PiP:** open a separate, resizable floating window with either built-in player.
+- **macOS native PiP:** available with supported Google Player playback.
 
-Availability differs by platform, selected engine, account, and video:
+SmartTube PiP has been user-tested with both players and over fullscreen apps.
 
-SponsorBlock category controls and community-based segment skipping
-DeArrow community titles and thumbnails
-Google sign-in using YouTube's TV device-code flow
-Local subscriptions without a Google account
-RSS channel feeds, watch state, and queue support
-Video downloads, comments, and Like / Dislike support
-Audio-track and caption selection on supported playback paths
-Direct playback avoids YouTube's embedded advertising UI; the IFrame engine uses YouTube's own player and may show ads. SponsorBlock depends on community submissions and does not remove every sponsored segment.
+> Native macOS PiP does not currently work reliably with IFrame YouTube. Use **SmartTube PiP** with that player instead.
 
-Troubleshooting
+### Search & channels
 
-“Sign in to confirm you're not a bot”
+- Separate **Videos** and **Channels** search tabs
+- Channel navigation from feed-card avatars and names
+- Search suggestions, filters, and history
+- Home, subscriptions, Shorts, playlists, history, and library views
 
-This message comes from YouTube. The app detects supported sign-in/error overlays and can try another playback engine, but both engines may fail. Signing into the app does not guarantee that YouTube's embedded player has a usable web session.
+Channel navigation depends on the metadata returned by YouTube. Missing metadata or network failures can prevent a channel from opening.
 
-Try switching engines manually, opening the video in your browser, or retrying later. Automatic fallback is bounded to avoid repeatedly switching back to a blocked embed. Never share account tokens, cookies, or sign-in codes in a bug report.
+### Appearance & customization
 
-Fullscreen is black or the layout overlaps
+- System, dark, and light appearance
+- Dark surface presets, including **Pure OLED Black**
+- Accent colors
+- Custom top title
+- App icon presets and custom images
+- Custom wallpaper, dimming, and blur
+- Feed layout and visibility controls
+- Player preferences and subtitle styling
 
-Install the latest build and fully quit the previous app before replacing it. Recent changes constrain wallpaper and page content below the search header and harden the embedded player's layout handoff.
+### Subtitles & transcripts
 
-If the problem returns, include a screenshot, window size, selected player engine, background setting, and the steps that triggered it. A successful CI build and startup test do not establish that every visual interaction works on every Mac.
+Supported direct-player playback paths include:
 
-A channel does not open
+- Caption-track selection
+- Subtitle font-size, text-color, and background customization
+- Rolling captions with per-word timing where available
+- Searchable transcripts
 
-Some feed responses omit channel links. The app tries to resolve the owner from video metadata; network failures or missing YouTube metadata can still prevent navigation. Include whether you clicked the avatar or channel name and whether it happened on Home or in Search.
+Caption availability and timing vary by video. Automatically generated captions may contain errors.
 
-Playback quality or captions differ between videos
+### More features
 
-Available formats depend on YouTube, the video, authentication, and the active engine. A format supported by the underlying project is not a guarantee that every video can play at that resolution.
+Availability varies by platform, player, account, and video:
 
-Screenshots
+- **SponsorBlock:** community-based segment skipping
+- **DeArrow:** community titles and thumbnails
+- Google sign-in using YouTube’s TV device-code flow
+- Local subscriptions without a Google account
+- RSS feeds
+- Watch state and queue support
+- Video downloads
+- Comments and Like / Dislike support
+- Audio-track selection on supported playback paths
 
-These images are inherited from the shared project and illustrate its interface; they are not current macOS screenshots.
+Direct playback avoids YouTube’s embedded advertising interface. The IFrame player uses YouTube’s own interface and may show ads.
 
-Shared project home feed	Shared project subscriptions	Shared project player	Shared project player menu	Shared project settings
-Build from source
+SponsorBlock depends on community submissions and does not remove every sponsored segment.
 
-Native macOS release
+## Account storage & privacy
 
-You need a Mac, Xcode with its command-line tools selected, and XcodeGen. The release script is designed for Xcode 16 and Xcode 26+, stages a dedicated native macOS project, and signs the result ad hoc without an Apple Developer certificate.
+Recent macOS builds use **macOS Keychain** for session tokens and saved accounts.
 
-git clone https://github.com/kitrewkihbv-hub/SmartTubeForMac.git
-cd SmartTubeForMac
+Older Base64 JSON account files are migrated to Keychain. The legacy file is removed only after its entries have readable Keychain copies. Failed migration preserves the original file for a later retry.
+
+Keychain may prompt for access with ad-hoc-signed builds. If access is denied, saved accounts may appear unavailable until access is allowed.
+
+Deleting a legacy file does not erase copies in backups or snapshots.
+
+Keychain protects credential storage—not every use of a token. Browser cookies, network handling, logging, and trust in downloaded builds remain separate concerns.
+
+**Never share account tokens, cookies, sign-in codes, or account-vault files in bug reports.**
+
+## Troubleshooting
+
+### “Sign in to confirm you’re not a bot”
+
+This message comes from YouTube. Both playback engines may be affected.
+
+Signing into the app does not guarantee that YouTube’s embedded player has a usable web session.
+
+Try:
+
+- Switching player engines
+- Opening the video in a browser
+- Retrying later
+
+### PiP does not open with IFrame YouTube
+
+Choose **SmartTube PiP** instead of **macOS native PiP**.
+
+Native PiP is not reliable with the IFrame player.
+
+### Fullscreen is black or the layout overlaps
+
+Install the latest appropriate build and fully quit the previous app before replacing it.
+
+If the problem continues, include:
+
+- Selected player engine
+- Window size
+- Appearance and wallpaper settings
+- Steps to reproduce the issue
+
+### A channel does not open
+
+Some feed responses omit channel links. Additional metadata lookups may fail or return incomplete information.
+
+Include whether you clicked the channel avatar or name, and whether it happened on Home or in Search.
+
+### Quality, audio tracks, or captions differ between videos
+
+Available formats depend on YouTube, the video, authentication, and the selected player.
+
+Not every video supports every quality level, audio track, or caption option.
+
+## Build from source
+
+You need:
+
+- A Mac
+- Xcode with its command-line tools selected
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+
+Build capabilities depend on the source revision you check out. Branch builds may contain changes not yet merged into the default branch.
+
+```bash
+git clone https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS.git
+cd SmartTube-Revamped-For-MacOS
 brew install xcodegen
 ./scripts/build-macos-release.sh
-The output goes into releases/:
+```
 
-SmartTube-macOS.app.zip
-SmartTube-macOS.dmg
-SHA256SUMS.txt
-Optional build settings:
+### Build output
 
-# Apple silicon only; default is "arm64 x86_64".
+```text
+releases/
+  SmartTube-macOS.app.zip
+  SmartTube-macOS.dmg
+  SHA256SUMS.txt
+```
+
+### Apple silicon only
+
+```bash
 SMARTTUBE_ARCHS="arm64" ./scripts/build-macos-release.sh
+```
 
-# Reuse build products to speed up subsequent builds.
+### Reuse build products
+
+```bash
 SMARTTUBE_DERIVED_DATA="$HOME/SmartTubeDerivedData" ./scripts/build-macos-release.sh
-The macOS release workflow runs selected core unit tests, builds the ZIP and DMG, checks that the app stays running for five seconds, then uploads artifacts and updates release assets. This is a startup smoke test, not a full UI or playback test.
+```
 
-Shared Apple-platform workspace
+### Shared Apple-platform workspace
 
+```bash
 open SmartTube.xcworkspace
-The shared targets require iOS/iPadOS 17+, tvOS 17+, or macOS 14+, as applicable. The package uses Swift tools version 6.0; the macOS release script stages Swift 5 language-mode compatibility settings without rewriting the source package.
+```
 
-For device signing or your own Firebase configuration, use SmartTubeApp/Config/Secrets.xcconfig.example as a template for a local Secrets.xcconfig. Keep team identifiers and Firebase configuration local; do not commit secrets or credentials. See the target settings for the signing requirements of the platform you are building.
+Keep signing credentials and private configuration local. Do not commit tokens, cookies, `Secrets.xcconfig`, or account credentials.
 
-Project layout
+> Successful compilation, selected unit tests, and startup checks do **not** establish that every playback or UI interaction works on every Mac.
 
-SmartTubeIOS/           Swift package: shared core services, models, and SwiftUI views
-SmartTubeApp/           App entry point, Xcode project, assets, and platform configuration
-SmartTube.xcworkspace/  Shared Xcode workspace
-scripts/               Native macOS release packaging and supporting checks
-.github/workflows/     Build, test, and release automation
-docs/screenshots/      Shared-project screenshots
-Contributing and bug reports
+## Bug reports & ideas
 
-Issues and pull requests are welcome. Before reporting a bug, check the latest release and include:
+Suggestions and bug reports are welcome!
 
-macOS version and Mac model / chip
-Build commit or Actions run, if known (release assets can be updated under the same version)
-Active player engine for playback problems
-Reproduction steps, expected behavior, and actual behavior
-Screenshots or relevant logs with personal information removed
-See the pull request checklist. Never include Secrets.xcconfig, GoogleService-Info.plist, tokens, cookies, or account credentials in a report or PR.
+Please include:
 
-Credits and license
+- macOS version
+- Mac model and chip
+- Installed build commit, if known
+- Selected player engine
+- Steps to reproduce the issue
+- Expected and actual behavior
+- Screenshots with personal information hidden
 
-SmartTubeIOS — the upstream Apple-platform project
-SmartTube — the original Android project and inspiration
-SponsorBlock and DeArrow — community-driven integrations
-To support the upstream developer, see their Ko-fi.
+Release assets may be updated under the same version, so the build commit is especially useful.
 
-See CHANGELOG.md for the existing version history and the commit history for subsequent fork changes.
+[Report a bug or suggest an idea](https://github.com/kitrewkihbv-hub/SmartTube-Revamped-For-MacOS/issues)
 
-Licensed under GPL-3.0.
+## Credits
+
+- [SmartTubeIOS](https://github.com/milika/SmartTubeIOS) — upstream Apple-platform project
+- [SmartTube](https://github.com/yuliskov/SmartTube) — original Android project and inspiration
+- [SponsorBlock](https://sponsor.ajay.app/) — community segment skipping
+- [DeArrow](https://dearrow.ajay.app/) — community titles and thumbnails
+
+Support the upstream developer on [Ko-fi](https://ko-fi.com/milikadelic).
+
+## License
+
+Licensed under [GPL-3.0](LICENSE).
