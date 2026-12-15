@@ -132,17 +132,15 @@ Available formats depend on YouTube, the video, authentication, and the active e
 
 ## Screenshots
 
-These images are inherited from the shared project and illustrate its interface; they are **not current macOS screenshots**.
+Current macOS interface with a custom title, purple accent, and Pure OLED Black theme. Account names and avatars are blurred for privacy.
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/home.png" width="160" alt="Shared project home feed"/></td>
-    <td><img src="docs/screenshots/subscriptions.png" width="160" alt="Shared project subscriptions"/></td>
-    <td><img src="docs/screenshots/player.png" width="160" alt="Shared project player"/></td>
-    <td><img src="docs/screenshots/player-menu.png" width="160" alt="Shared project player menu"/></td>
-    <td><img src="docs/screenshots/settings.png" width="160" alt="Shared project settings"/></td>
-  </tr>
-</table>
+### Home
+
+![SmartTube for Mac Home feed with video cards, Shorts, and the desktop sidebar](docs/screenshots/macos-home.png)
+
+### Appearance & Colors
+
+![SmartTube for Mac appearance settings with surface themes, a custom title, and app icon choices](docs/screenshots/macos-appearance.png)
 
 ## Build from source
 
@@ -195,7 +193,7 @@ SmartTubeApp/           App entry point, Xcode project, assets, and platform con
 SmartTube.xcworkspace/  Shared Xcode workspace
 scripts/               Native macOS release packaging and supporting checks
 .github/workflows/     Build, test, and release automation
-docs/screenshots/      Shared-project screenshots
+docs/screenshots/      macOS screenshots and legacy shared-project images
 ```
 
 ## Contributing and bug reports
