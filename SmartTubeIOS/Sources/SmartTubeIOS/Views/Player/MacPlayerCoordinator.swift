@@ -40,6 +40,21 @@ public final class MacPlayerCoordinator {
     public private(set) var isSystemPiPActive: Bool = false
     /// `true` when either macOS Native PiP or SmartTube App PiP is active.
     public var isAnyPiPActive: Bool { isPiPActive || isSystemPiPActive }
+
+    /// Exactly one visible compact video surface: floating PiP takes precedence.
+    public var shouldShowInAppMiniPlayer: Bool {
+        Self.showsInAppMiniPlayer(hasVideo: currentVideo != nil,
+            isMiniPresentation: presentation == .miniPlayer,
+            appPiPActive: isPiPActive, systemPiPActive: isSystemPiPActive)
+    }
+
+    static func showsInAppMiniPlayer(
+        hasVideo: Bool, isMiniPresentation: Bool,
+        appPiPActive: Bool, systemPiPActive: Bool
+    ) -> Bool {
+        hasVideo && isMiniPresentation && !appPiPActive && !systemPiPActive
+    }
+
     public private(set) var webViewReattachToken: Int = 0
 
     public private(set) var watchDetails: WatchDetails?

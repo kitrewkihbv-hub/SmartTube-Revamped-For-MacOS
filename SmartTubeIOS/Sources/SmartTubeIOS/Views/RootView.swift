@@ -432,6 +432,23 @@ struct MainSidebarView: View {
                     } detail: {
                         detailColumn
                     }
+                    // NavigationSplitView can promote pushed destinations above
+                    // its detail column. Own the mini-player OUTSIDE the split
+                    // view, not inside the replaced channel/navigation subtree.
+                    .overlay(alignment: .bottomTrailing) {
+                        if playerCoordinator.shouldShowInAppMiniPlayer {
+                            GeometryReader { geometry in
+                                VStack {
+                                    Spacer(minLength: 0)
+                                    HStack {
+                                        Spacer(minLength: 0)
+                                        miniPlayer(in: geometry.size)
+                                    }
+                                }
+                            }
+                            .accessibilityIdentifier("mac.miniPlayer.overlay")
+                        }
+                    }
                 )
             )
         )
@@ -566,15 +583,6 @@ struct MainSidebarView: View {
                 detailPage
                     .frame(width: detailGeo.size.width, height: detailGeo.size.height)
                     .background(pageBackground)
-                    // Attach to the outside of NavigationStack so pushed channel
-                    // destinations cannot become a sibling above the mini-player.
-                    .overlay(alignment: .bottomTrailing) {
-                        if playerCoordinator.presentation == .miniPlayer {
-                            miniPlayer(in: detailGeo.size)
-                                .zIndex(100)
-                                .accessibilityIdentifier("mac.miniPlayer.overlay")
-                        }
-                    }
                     .clipped()
             }
         }
