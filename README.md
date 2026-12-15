@@ -1,4 +1,4 @@
-# SmartTube for Mac
+# SmartTube Revamp For MacOS
 
 A native **SwiftUI YouTube client for macOS**, with a desktop-friendly interface, two built-in playback engines, channel discovery, subtitles, and extensive customization.
 
