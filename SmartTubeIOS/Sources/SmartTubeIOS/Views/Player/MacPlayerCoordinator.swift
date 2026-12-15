@@ -510,11 +510,8 @@ public final class MacPlayerCoordinator {
         if isFullWindowCinema {
             exitTrueFullscreen()
         }
-        if settings.autoPiPOnNavigateAway && settings.pipEnabled {
-            presentation = .miniPlayer
-            if !isPiPActive { togglePiP() }
-            return
-        }
+        // Internal navigation never starts floating PiP. The PiP controls
+        // are the only entry point for explicitly popping video out.
         if settings.miniPlayerEnabled {
             presentation = .miniPlayer
             webViewReattachToken &+= 1

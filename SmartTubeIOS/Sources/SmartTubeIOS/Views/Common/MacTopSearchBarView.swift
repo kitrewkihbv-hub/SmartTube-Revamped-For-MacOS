@@ -428,7 +428,7 @@ struct MacTopSearchBarView: View {
                     .background(Color.primary.opacity(0.07), in: Circle())
             }
             .buttonStyle(.plain)
-            .help("Quick Morphe Theme & Color Picker")
+            .help("Quick SmartTube Theme & Color Picker")
             .popover(isPresented: $showQuickMorphePopover, arrowEdge: .bottom) {
                 quickMorpheMiniStudio
             }
@@ -454,7 +454,7 @@ struct MacTopSearchBarView: View {
             }
             .buttonStyle(.plain)
             .keyboardShortcut(",", modifiers: .command)
-            .help("Open SmartTube & Morphe Settings (⌘,)")
+            .help("Open SmartTube Settings (⌘,)")
             .accessibilityIdentifier("global.settingsButton")
 
             // Multi-Account Switcher Pill
@@ -516,7 +516,7 @@ struct MacTopSearchBarView: View {
     private var quickMorpheMiniStudio: some View {
         @Bindable var store = store
         return VStack(alignment: .leading, spacing: 12) {
-            Text("Morphe Quick Appearance")
+            Text("SmartTube Quick Appearance")
                 .font(.subheadline.weight(.bold))
 
             Picker("Mode", selection: $store.settings.themeName) {

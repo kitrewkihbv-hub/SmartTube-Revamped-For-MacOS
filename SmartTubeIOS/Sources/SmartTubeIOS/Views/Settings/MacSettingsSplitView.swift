@@ -37,7 +37,7 @@ enum MacSettingsCategory: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .accounts: return "Multi-account vault & Brand channels"
-        case .appearance: return "Morphe colors, hex, OLED & density"
+        case .appearance: return "SmartTube colors, hex, OLED & density"
         case .feedLayout: return "Hide Shorts, watched, metadata & shelves"
         case .watchAndChat: return "Theater, Ambient, RYD & Chat Viewer"
         case .playerAndPiP: return "Engine, External Player, PiP, audio & speeds"
@@ -108,8 +108,8 @@ struct MacSettingsSplitView: View {
         ),
         SearchableSettingItem(
             id: "appearance.hex", title: "Custom Accent Color & Hex Picker",
-            description: "Custom RGB/Hex accent color or Morphe preset swatch across buttons, tabs, and badges.",
-            keywords: ["color", "accent", "hex", "tint", "morphe", "palette", "pink", "purple", "red", "cyan"],
+            description: "Custom RGB/Hex accent color or SmartTube preset swatch across buttons, tabs, and badges.",
+            keywords: ["color", "accent", "hex", "tint", "theme", "palette", "pink", "purple", "red", "cyan"],
             category: .appearance
         ),
         SearchableSettingItem(
@@ -270,7 +270,7 @@ struct MacSettingsSplitView: View {
                 Text("Settings")
                     .font(.title3.weight(.bold))
                 Spacer()
-                Text("MORPHE")
+                Text("SMARTTUBE")
                     .font(.system(size: 9, weight: .heavy))
                     .tracking(0.8)
                     .foregroundStyle(store.settings.resolvedAccentColor)

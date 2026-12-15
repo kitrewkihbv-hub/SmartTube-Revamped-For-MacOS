@@ -20,7 +20,7 @@ public struct MorpheColorPreset: Identifiable, Sendable {
 
     public static let presets: [MorpheColorPreset] = [
         MorpheColorPreset(id: "yt-crimson", name: "YouTube Crimson", hex: "#FF0033"),
-        MorpheColorPreset(id: "morphe-violet", name: "Morphe Violet", hex: "#8B5CF6"),
+        MorpheColorPreset(id: "morphe-violet", name: "SmartTube Violet", hex: "#8B5CF6"),
         MorpheColorPreset(id: "cyber-cyan", name: "Cyber Cyan", hex: "#06B6D4"),
         MorpheColorPreset(id: "neon-emerald", name: "Emerald Pulse", hex: "#10B981"),
         MorpheColorPreset(id: "sunset-coral", name: "Sunset Coral", hex: "#F97316"),
@@ -149,17 +149,17 @@ extension AppSettings {
 }
 
 extension AppSettings.SurfaceStyle {
-    public var displayName: String { rawValue }
+    public var displayName: String { rawValue.replacingOccurrences(of: "Morphe", with: "SmartTube") }
 }
 
 extension AppSettings.CardCornerStyle {
-    public var displayName: String { rawValue }
+    public var displayName: String { rawValue.replacingOccurrences(of: "Morphe", with: "SmartTube") }
 }
 
 extension AppSettings.UIDensity {
-    public var displayName: String { rawValue }
+    public var displayName: String { rawValue.replacingOccurrences(of: "Morphe", with: "SmartTube") }
 }
 
 extension AppSettings.WatchRightPanelTab {
-    public var displayName: String { rawValue }
+    public var displayName: String { rawValue.replacingOccurrences(of: "Morphe", with: "SmartTube") }
 }

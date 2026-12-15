@@ -184,7 +184,7 @@ extension MacSettingsPaneContent {
         return VStack(alignment: .leading, spacing: 16) {
             settingsCard("Desktop Keyboard Shortcuts") {
                 shortcutRow("⌘ K", "Focus Global Top Search Bar from anywhere")
-                shortcutRow("⌘ ,", "Open Morphe Settings Window")
+                shortcutRow("⌘ ,", "Open SmartTube Settings Window")
                 shortcutRow("Esc", "Exit Full-Window Cinema or Theater Mode")
             }
 
@@ -302,7 +302,7 @@ extension MacSettingsPaneContent {
         }
         store.settings = imported
         hexDraft = imported.customAccentHex
-        backupStatusMessage = "Imported Morphe configuration from \(url.lastPathComponent)"
+        backupStatusMessage = "Imported SmartTube configuration from \(url.lastPathComponent)"
     }
 }
 #endif

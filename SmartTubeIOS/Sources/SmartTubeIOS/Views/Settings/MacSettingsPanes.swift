@@ -77,7 +77,7 @@ struct MacSettingsPaneContent: View {
 
                 Divider()
 
-                Text("Morphe Dark Surface Style")
+                Text("SmartTube Dark Surface Style")
                     .font(.subheadline.weight(.semibold))
                 HStack(spacing: 10) {
                     ForEach(AppSettings.SurfaceStyle.allCases, id: \.self) { style in
@@ -189,7 +189,7 @@ struct MacSettingsPaneContent: View {
                                         )
                                         .frame(width: 52, height: 52)
                                 }
-                                Text(preset.rawValue)
+                                Text(preset.rawValue.replacingOccurrences(of: "Morphe", with: "SmartTube"))
                                     .font(.caption2.weight(.semibold))
                                     .lineLimit(1)
                             }
@@ -289,13 +289,13 @@ struct MacSettingsPaneContent: View {
                     }
                 }
 
-                Text("Upload any image from your Mac or pick a Morphe atmospheric preset. Background Dimming and Wallpaper Blur sliders adjust readability above the wallpaper.")
+                Text("Upload any image from your Mac or pick a SmartTube atmospheric preset. Background Dimming and Wallpaper Blur sliders adjust readability above the wallpaper.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            settingsCard("Morphe Accent Color & Custom Hex Studio") {
-                Toggle("Use Custom Morphe Hex / RGB Color", isOn: $store.settings.useCustomAccentColor)
+            settingsCard("SmartTube Accent Color & Custom Hex Studio") {
+                Toggle("Use Custom SmartTube Hex / RGB Color", isOn: $store.settings.useCustomAccentColor)
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
@@ -652,7 +652,7 @@ struct MacSettingsPaneContent: View {
                 .foregroundStyle(.secondary)
             }
 
-            settingsCard("Picture-in-Picture (PiP) & Movable Mini-Player") {
+            settingsCard("Floating PiP & In-App Mini-Player") {
                 Toggle("Enable Picture-in-Picture (PiP)", isOn: $store.settings.pipEnabled)
                 Picker("Picture-in-Picture Mode", selection: $store.settings.macPiPMode) {
                     ForEach(AppSettings.MacPiPMode.allCases, id: \.self) { mode in
@@ -667,11 +667,9 @@ struct MacSettingsPaneContent: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-                Toggle(
-                    "Auto-Pop Into PiP When Leaving Watch Page",
-                    isOn: $store.settings.autoPiPOnNavigateAway
-                )
-                .disabled(!store.settings.pipEnabled)
+                Text("Browsing Home or channels keeps video inside the app's mini-player. Use a PiP button to open a separate floating window.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 Divider().padding(.vertical, 2)
 
@@ -706,7 +704,7 @@ struct MacSettingsPaneContent: View {
                     }
                     .frame(width: 160)
                 }
-                Toggle("Enable Extended Morphe Speeds (up to 4.0×)", isOn: $store.settings.customPlaybackSpeedsEnabled)
+                Toggle("Enable Extended SmartTube Speeds (up to 4.0×)", isOn: $store.settings.customPlaybackSpeedsEnabled)
                 settingsRow("Default Quality") {
                     Picker("Default Quality", selection: $store.settings.preferredQuality) {
                         ForEach(AppSettings.VideoQuality.allCases, id: \.self) { q in
