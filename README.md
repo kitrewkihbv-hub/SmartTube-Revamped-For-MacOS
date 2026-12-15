@@ -1,4 +1,4 @@
-# SmartTube Revamp For MacOS
+# SmartTube for Mac
 
 A native **SwiftUI YouTube client for macOS**, with a desktop-friendly interface, two built-in playback engines, channel discovery, subtitles, and extensive customization.
 
@@ -74,7 +74,7 @@ Subscriber counts are abbreviated display values, so channel ordering is approxi
 ### Make it yours
 
 - Themes and accent colors
-- background presets and custom wallpaper images (Inspired by Morphe)
+- Morphe background presets and custom wallpaper images
 - Background dimming and blur
 - Feed layout and visibility options
 - Player preferences and subtitle styling
@@ -92,6 +92,21 @@ Availability differs by platform, selected engine, account, and video:
 - Audio-track and caption selection on supported playback paths
 
 Direct playback avoids YouTube's embedded advertising UI; the IFrame engine uses YouTube's own player and may show ads. SponsorBlock depends on community submissions and does not remove every sponsored segment.
+
+> **Security review:** See [review notes and open findings](docs/SECURITY-REVIEW.md), including historical Firebase configuration and the limits of automated checks.
+
+## Account-token storage on macOS
+
+The current source uses macOS Keychain for active-session tokens and saved accounts.
+On first access, credentials from older Base64 JSON vault files are copied to Keychain.
+The legacy file is removed only after every entry has a readable Keychain copy;
+failed migration leaves the original file in place for a later retry, and new tokens
+are never written back to that file. Keychain may prompt for access with ad-hoc-signed builds.
+If access is denied, saved accounts may appear unavailable until access is allowed.
+Deleting the live legacy file does not erase copies in backups or snapshots.
+
+This protects storage, not every use of a token: logging, browser cookies, network
+handling, and the trustworthiness of downloaded builds remain separate security concerns.
 
 ## Troubleshooting
 
@@ -117,17 +132,19 @@ Available formats depend on YouTube, the video, authentication, and the active e
 
 ## Screenshots
 
-These images are inherited from the shared project and illustrate its interface; they are **not current macOS screenshots**.
+Current macOS interface with a custom title, purple accent, and Pure OLED Black theme. Account names are blurred for privacy (avatars are also blurred in the Home and settings screenshots).
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/home.png" width="160" alt="Shared project home feed"/></td>
-    <td><img src="docs/screenshots/subscriptions.png" width="160" alt="Shared project subscriptions"/></td>
-    <td><img src="docs/screenshots/player.png" width="160" alt="Shared project player"/></td>
-    <td><img src="docs/screenshots/player-menu.png" width="160" alt="Shared project player menu"/></td>
-    <td><img src="docs/screenshots/settings.png" width="160" alt="Shared project settings"/></td>
-  </tr>
-</table>
+### Home
+
+![SmartTube for Mac Home feed with video cards, Shorts, and the desktop sidebar](docs/screenshots/macos-home.png)
+
+### Player
+
+![SmartTube for Mac watch page with the embedded YouTube player, playback controls, and Up Next sidebar](docs/screenshots/macos-player.png)
+
+### Appearance & Colors
+
+![SmartTube for Mac appearance settings with surface themes, a custom title, and app icon choices](docs/screenshots/macos-appearance.png)
 
 ## Build from source
 
@@ -180,7 +197,7 @@ SmartTubeApp/           App entry point, Xcode project, assets, and platform con
 SmartTube.xcworkspace/  Shared Xcode workspace
 scripts/               Native macOS release packaging and supporting checks
 .github/workflows/     Build, test, and release automation
-docs/screenshots/      Shared-project screenshots
+docs/screenshots/      macOS screenshots and legacy shared-project images
 ```
 
 ## Contributing and bug reports
