@@ -165,13 +165,11 @@ Try:
 
 - Switching player engines
 - Opening the video in a browser
-- Retrying later
+- If none of these work you need to wait a bit cuz I don't think theres anything u can do about it sadly
 
-### PiP does not open with IFrame YouTube
-
-Choose **SmartTube PiP** instead of **macOS native PiP**.
-
-Native PiP is not reliable with the IFrame player.
+### MacOS Native Pip Sadly doesn't work with YouTube Iframe.
+Choose **SmartTubes native PiP** in settings, instead of **macOS native PiP**.
+MacOS Native PiP is not reliable with YouTubes IFrame player.
 
 ### Fullscreen is black or the layout overlaps
 
@@ -195,6 +193,11 @@ Include whether you clicked the channel avatar or name, and whether it happened 
 Available formats depend on YouTube, the video, authentication, and the selected player.
 
 Not every video supports every quality level, audio track, or caption option.
+
+### Google Player Quality Change
+
+some times google player glitches out and shows lower quality videos even if you have higher qualities selected, its recommended that you use YouTubes Iframe player as 
+primary and google player as a backup.
 
 ## Build from source
 
