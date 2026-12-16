@@ -529,95 +529,86 @@ struct MacWatchView: View {
                 Spacer(minLength: 8)
             }
 
-            // Keep every action reachable without a hidden horizontal scroller.
-            MacWatchActionLayout(spacing: 8) {
-                likeDislikeSegmentedPill
-                playerChangerPill
-                speedSelectorPill
-                transportPills
-                if store.settings.pipEnabled {
-                    actionPillButton(
-                        title: coordinator.isPiPActive ? "Exit PiP" : "PiP",
-                        icon: coordinator.isPiPActive ? "pip.exit" : "pip.enter",
-                        isActive: coordinator.isPiPActive
-                    ) {
-                        coordinator.togglePiP()
+            ScrollViewReader { proxy in
+                HStack(spacing: 6) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            proxy.scrollTo("watch-actions-start", anchor: .leading)
+                        }
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .frame(width: 24, height: 32)
+                            .contentShape(Rectangle())
                     }
-                }
-                if store.settings.miniPlayerEnabled {
-                    actionPillButton(title: "Mini", icon: "rectangle.bottomhalf.inset.filled") {
-                        onMinimizeToBrowse()
+                    .buttonStyle(.plain)
+                    .help("Show first player controls")
+                    .accessibilityLabel("Scroll to first player controls")
+
+                    ScrollView(.horizontal, showsIndicators: true) {
+                        HStack(spacing: 8) {
+                            likeDislikeSegmentedPill
+                                .id("watch-actions-start")
+                            playerChangerPill
+                            speedSelectorPill
+                            transportPills
+                            if store.settings.pipEnabled {
+                                actionPillButton(
+                                    title: coordinator.isPiPActive ? "Exit PiP" : "PiP",
+                                    icon: coordinator.isPiPActive ? "pip.exit" : "pip.enter",
+                                    isActive: coordinator.isPiPActive
+                                ) {
+                                    coordinator.togglePiP()
+                                }
+                            }
+                            if store.settings.miniPlayerEnabled {
+                                actionPillButton(title: "Mini", icon: "rectangle.bottomhalf.inset.filled") {
+                                    onMinimizeToBrowse()
+                                }
+                            }
+                            actionPillButton(
+                                title: "Theater",
+                                icon: "rectangle.inset.filled",
+                                isActive: coordinator.isTheaterMode
+                            ) {
+                                withAnimation(.easeInOut(duration: 0.18)) {
+                                    coordinator.isTheaterMode.toggle()
+                                }
+                            }
+                            actionPillButton(
+                                title: "Fullscreen",
+                                icon: "arrow.up.left.and.arrow.down.right"
+                            ) {
+                                coordinator.toggleTrueFullscreen()
+                            }
+                            #if ENABLE_DOWNLOADS
+                            downloadActionPill
+                            #endif
+                            saveMenuPill
+                            shareMenuPill
+                            moreOptionsMenuPill
+                                .id("watch-actions-end")
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.vertical, 4)
+                        .padding(.bottom, 8)
                     }
-                }
-                actionPillButton(
-                    title: "Theater",
-                    icon: "rectangle.inset.filled",
-                    isActive: coordinator.isTheaterMode
-                ) {
-                    withAnimation(.easeInOut(duration: 0.18)) {
-                        coordinator.isTheaterMode.toggle()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 56)
+
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            proxy.scrollTo("watch-actions-end", anchor: .trailing)
+                        }
+                    } label: {
+                        Image(systemName: "chevron.right")
+                            .frame(width: 24, height: 32)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .help("Show remaining player controls")
+                    .accessibilityLabel("Scroll to remaining player controls")
                 }
-                actionPillButton(
-                    title: "Fullscreen",
-                    icon: "arrow.up.left.and.arrow.down.right"
-                ) {
-                    coordinator.toggleTrueFullscreen()
-                }
-                #if ENABLE_DOWNLOADS
-                downloadActionPill
-                #endif
-                saveMenuPill
-                shareMenuPill
-                moreOptionsMenuPill
             }
-            .padding(.vertical, 2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
-/// Packs complete action pills into rows at the width of the watch column.
-/// Measurement and placement share the same packing pass, so extra rows reserve
-/// their full height rather than drawing over the description below them.
-struct MacWatchActionLayout: Layout {
-    var spacing: CGFloat = 8
-
-    private func arrangement(width: CGFloat, subviews: Subviews) -> (size: CGSize, origins: [CGPoint]) {
-        var origins: [CGPoint] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        var usedWidth: CGFloat = 0
-        for subview in subviews {
-            let ideal = subview.sizeThatFits(.unspecified)
-            let size = subview.sizeThatFits(ProposedViewSize(width: min(ideal.width, width), height: nil))
-            if x > 0 && x + size.width > width {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            origins.append(CGPoint(x: x, y: y))
-            usedWidth = max(usedWidth, x + size.width)
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-        return (CGSize(width: usedWidth, height: y + rowHeight), origins)
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrangement(width: max(0, proposal.width ?? .infinity), subviews: subviews).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let result = arrangement(width: bounds.width, subviews: subviews)
-        for (index, subview) in subviews.enumerated() {
-            let ideal = subview.sizeThatFits(.unspecified)
-            subview.place(
-                at: CGPoint(x: bounds.minX + result.origins[index].x,
-                            y: bounds.minY + result.origins[index].y),
-                anchor: .topLeading,
-                proposal: ProposedViewSize(width: min(ideal.width, bounds.width), height: nil)
-            )
         }
     }
 }
