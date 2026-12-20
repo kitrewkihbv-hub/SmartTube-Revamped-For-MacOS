@@ -1078,6 +1078,7 @@ public final class MacPlayerCoordinator {
             tosVM.pause()
             tosVM.saveProgress()
             tosVM.cancel()
+            MacNowPlayingManager.shared.clearEmbeddedPlayback()
         }
         tosVM = nil
         if let googleVM {

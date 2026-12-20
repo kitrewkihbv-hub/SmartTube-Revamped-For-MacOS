@@ -28,6 +28,31 @@ public final class MacNowPlayingManager {
         installRemoteCommandsIfNeeded()
     }
 
+    /// Use the same native remote-command owner as Direct playback. Ignore late
+    /// messages from an embed that was replaced during navigation/engine switching.
+    func publishEmbeddedPlayback(_ player: TOSPlayerViewModel) {
+        guard let coordinator, coordinator.isUsingTOSPlayer,
+              coordinator.tosVM === player else { return }
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: player.videoTitle,
+            MPMediaItemPropertyArtist: player.channelTitle,
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.video.rawValue,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: player.currentTime,
+            MPNowPlayingInfoPropertyPlaybackRate: player.playerState == .playing ? player.settings.playbackSpeed : 0.0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
+        ]
+        if player.duration.isFinite && player.duration > 0 {
+            info[MPMediaItemPropertyPlaybackDuration] = player.duration
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = player.playerState == .playing ? .playing : .paused
+    }
+
+    func clearEmbeddedPlayback() {
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
+    }
+
     /// Holds (or releases) a display-sleep activity assertion while a video is actively playing
     /// and `preventDisplaySleepDuringPlayback` is enabled. Safe to call from any `@MainActor`
     /// context — no-ops when the toggle is off or nothing is playing.

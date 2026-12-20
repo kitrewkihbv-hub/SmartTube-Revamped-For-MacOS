@@ -36,6 +36,14 @@ extension TOSPlayerViewModel {
             return
         }
 
+        #if os(macOS)
+        defer {
+            if type == "ready" || type == "stateChange" || type == "tick" {
+                MacNowPlayingManager.shared.publishEmbeddedPlayback(self)
+            }
+        }
+        #endif
+
         switch type {
         case "surfaceTap":
             guard let visible = json["controlsVisible"] as? Bool else { return }
