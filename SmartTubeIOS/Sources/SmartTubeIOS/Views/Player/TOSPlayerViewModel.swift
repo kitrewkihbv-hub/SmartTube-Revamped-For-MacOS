@@ -338,6 +338,15 @@ final class TOSPlayerViewModel: NSObject {
         )
         contentController.addUserScript(webkitHiderScript)
 
+        #if os(macOS)
+        contentController.addUserScript(WKUserScript(
+            source: Self.macMediaSessionSeekJS,
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: false,
+            in: .page
+        ))
+        #endif
+
         #if os(iOS)
         contentController.addUserScript(
             WKUserScript(
@@ -934,6 +943,61 @@ final class TOSPlayerViewModel: NSObject {
     /// JavaScript injected at document-end into the YouTube embed page.
     /// Polls the `<video>` element and relays state via window.__nativeYTCallback
     /// (saved by webkitHiderJS before window.webkit was hidden).
+    #if os(macOS)
+    /// WebKit can own Control Center's media session instead of the native
+    /// MPRemoteCommandCenter. Install seek actions in the video's actual frame,
+    /// including when YouTube registers its own session handlers later.
+    static let macMediaSessionSeekJS = """
+        (function() {
+            if (!navigator.mediaSession) return;
+            var session = navigator.mediaSession;
+            var originalSetActionHandler = session.setActionHandler.bind(session);
+            function seek(details) {
+                var video = document.querySelector('video');
+                if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+                var target = details.seekTime;
+                if (details.action === 'seekforward') target = video.currentTime + (details.seekOffset || 10);
+                if (details.action === 'seekbackward') target = video.currentTime - (details.seekOffset || 10);
+                if (!Number.isFinite(target)) return;
+                video.currentTime = Math.max(0, Math.min(video.duration, target));
+                updatePosition(video);
+            }
+            function updatePosition(video) {
+                if (!session.setPositionState || !Number.isFinite(video.duration) || video.duration <= 0) return;
+                try {
+                    session.setPositionState({
+                        duration: video.duration,
+                        playbackRate: video.playbackRate > 0 ? video.playbackRate : 1,
+                        position: Math.max(0, Math.min(video.duration, video.currentTime))
+                    });
+                } catch (_) {}
+            }
+            var seekActions = ['seekto', 'seekforward', 'seekbackward'];
+            session.setActionHandler = function(action, handler) {
+                return originalSetActionHandler(action, seekActions.indexOf(action) >= 0 ? seek : handler);
+            };
+            function attach(video) {
+                if (!video || video.__stMacSeekAttached) return;
+                video.__stMacSeekAttached = true;
+                seekActions.forEach(function(action) {
+                    try { originalSetActionHandler(action, seek); } catch (_) {}
+                });
+                ['loadedmetadata', 'durationchange', 'timeupdate', 'ratechange', 'seeked'].forEach(function(event) {
+                    video.addEventListener(event, function() { updatePosition(video); });
+                });
+                updatePosition(video);
+            }
+            // Capture media events from replacement video elements as well as the
+            // initial one. No extra timer or DOM observer is needed while idle.
+            document.addEventListener('loadedmetadata', function(event) {
+                if (event.target && event.target.tagName === 'VIDEO') attach(event.target);
+            }, true);
+            document.addEventListener('DOMContentLoaded', function() { attach(document.querySelector('video')); });
+            attach(document.querySelector('video'));
+        })();
+        """
+    #endif
+
     private static let stateDetectionJS: String = """
         (function() {
             try {
