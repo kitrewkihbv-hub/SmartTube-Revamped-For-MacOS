@@ -315,32 +315,6 @@ struct MacWatchView: View {
                     }
                 )
                 .id(tosVM.videoId)
-                if tosVM.playerError == .signInRequired {
-                    VStack(spacing: 12) {
-                        Image(systemName: "person.crop.circle.badge.exclamationmark")
-                            .font(.largeTitle)
-                        Text("YouTube requires verification")
-                            .font(.headline)
-                        Text("This app's YouTube session is blocked. You can watch in your browser or retry here. Browser verification may not carry over to SmartTube.")
-                            .font(.callout)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: 440)
-                        HStack {
-                            Button("Open on YouTube") {
-                                coordinator.openVerificationVideoInBrowser()
-                            }
-                            .buttonStyle(.borderedProminent)
-                            Button("Retry in App") {
-                                coordinator.retryEmbeddedVerification()
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                    .padding(20)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .foregroundStyle(.white)
-                    .background(Color.black.opacity(0.94))
-                }
                 if !tosVM.isReady && tosVM.playerError == nil {
                     ProgressView()
                         .controlSize(.large)

@@ -501,34 +501,7 @@ public final class MacPlayerCoordinator {
     public func fallbackToStandardEngineIfNeeded() {
         guard isUsingTOSPlayer else { return }
         failedEmbed = true
-        // Verification is a session restriction, not an embed compatibility error.
-        // Keep the recovery UI visible instead of sending users to another blocked engine.
-        guard tosVM?.playerError != .signInRequired else { return }
         switchEngine(useTOS: false)
-    }
-
-    func openVerificationVideoInBrowser() {
-        guard let video = currentVideo else { return }
-        var components = URLComponents(string: "https://www.youtube.com/watch")!
-        let time = currentPlaybackTime
-        components.queryItems = [URLQueryItem(name: "v", value: video.id)]
-        if time.isFinite && time > 0 {
-            components.queryItems?.append(URLQueryItem(name: "t", value: String(Int(min(time, 604800)))))
-        }
-        guard let url = components.url else { return }
-        // A user-requested handoff should not leave a second video playing.
-        tosVM?.pause()
-        NSWorkspace.shared.open(url)
-    }
-
-    func retryEmbeddedVerification() {
-        guard isUsingTOSPlayer, tosVM?.playerError == .signInRequired,
-              let video = currentVideo, let api = lastAPI else { return }
-        let resumeAt = currentPlaybackTime
-        tearDownEngines()
-        startEngine(useTOS: true, video: video, startTime: resumeAt, api: api,
-                    settings: lastSettings, authToken: lastAuthToken, sapisid: lastSAPISID)
-        webViewReattachToken &+= 1
     }
 
     /// Docks the active video into the bottom-right Mini-Player (or stops if disabled in Settings).
